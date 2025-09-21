@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Interativo - Navegação por Cliques</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn.active {
+            background: rgba(255,255,255,0.9);
+            color: #667eea;
+            border-color: white;
+        }
+
+        .page {
+            display: none;
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page h2 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .page-content {
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .contact-form {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .gallery-item {
+            background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            height: 200px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .navigation {
+                gap: 10px;
+            }
+            
+            .nav-btn {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+            
+            .page {
+                padding: 20px;
+            }
+            
+            .page h2 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Site Interativo</h1>
+            <p>Clique nas páginas abaixo para navegar instantaneamente</p>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-btn active" onclick="showPage('home')">🏠 Início</button>
+            <button class="nav-btn" onclick="showPage('about')">👥 Sobre</button>
+            <button class="nav-btn" onclick="showPage('services')">⚡ Serviços</button>
+            <button class="nav-btn" onclick="showPage('gallery')">🎨 Galeria</button>
+            <button class="nav-btn" onclick="showPage('contact')">📞 Contato</button>
+        </div>
+
+        <div id="home" class="page active">
+            <h2>Bem-vindo ao Nosso Site!</h2>
+            <div class="page-content">
+                <p style="font-size: 1.2rem; text-align: center; margin-bottom: 30px;">
+                    Explore nossa plataforma interativa com navegação instantânea. Cada clique abre uma nova experiência!
+                </p>
+                
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-number">1000+</div>
+                        <div class="stat-label">Usuários Ativos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">50+</div>
+                        <div class="stat-label">Projetos Concluídos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">Suporte Online</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="about" class="page">
+            <h2>Sobre Nós</h2>
+            <div class="page-content">
+                <p style="font-size: 1.1rem; margin-bottom: 30px; text-align: center;">
+                    Somos uma equipe apaixonada por criar experiências digitais incríveis e interativas.
+                </p>
+                
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>🎯 Missão</h3>
+                        <p>Criar soluções digitais que transformam ideias em realidade</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>👁️ Visão</h3>
+                        <p>Ser referência em inovação e experiência do usuário</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>💎 Valores</h3>
+                        <p>Qualidade, criatividade e compromisso com o cliente</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="services" class="page">
+            <h2>Nossos Serviços</h2>
+            <div class="page-content">
+                <p style="font-size: 1.1rem; margin-bottom: 30px; text-align: center;">
+                    Oferecemos soluções completas para suas necessidades digitais.
+                </p>
+                
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>🌐 Desenvolvimento Web</h3>
+                        <p>Sites responsivos e aplicações web modernas</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>📱 Apps Mobile</h3>
+                        <p>Aplicativos nativos e híbridos para iOS e Android</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🎨 Design UI/UX</h3>
+                        <p>Interfaces intuitivas e experiências memoráveis</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>☁️ Cloud Solutions</h3>
+                        <p>Infraestrutura escalável e segura na nuvem</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="gallery" class="page">
+            <h2>Galeria de Projetos</h2>
+            <div class="page-content">
+                <p style="font-size: 1.1rem; margin-bottom: 30px; text-align: center;">
+                    Confira alguns dos nossos trabalhos mais recentes e criativos.
+                </p>
+                
+                <div class="gallery-grid">
+                    <div class="gallery-item" onclick="showProjectDetails('E-commerce')">🛒</div>
+                    <div class="gallery-item" onclick="showProjectDetails('Dashboard')">📊</div>
+                    <div class="gallery-item" onclick="showProjectDetails('Blog')">📝</div>
+                    <div class="gallery-item" onclick="showProjectDetails('Portfolio')">💼</div>
+                    <div class="gallery-item" onclick="showProjectDetails('Landing Page')">🚀</div>
+                    <div class="gallery-item" onclick="showProjectDetails('App Mobile')">📱</div>
+                </div>
+                
+                <div id="project-details" style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 15px; display: none;">
+                    <h3 id="project-title" style="color: #667eea; margin-bottom: 10px;"></h3>
+                    <p id="project-description"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="contact" class="page">
+            <h2>Entre em Contato</h2>
+            <div class="page-content">
+                <p style="font-size: 1.1rem; margin-bottom: 30px; text-align: center;">
+                    Vamos conversar sobre seu próximo projeto! Preencha o formulário abaixo.
+                </p>
+                
+                <form class="contact-form" onsubmit="handleSubmit(event)">
+                    <div class="form-group">
+                        <label for="name">Nome Completo</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subject">Assunto</label>
+                        <input type="text" id="subject" name="subject" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Mensagem</label>
+                        <textarea id="message" name="message" rows="5" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Enviar Mensagem 📧</button>
+                </form>
+                
+                <div id="success-message" style="display: none; margin-top: 20px; padding: 15px; background: #d4edda; color: #155724; border-radius: 10px; text-align: center;">
+                    ✅ Mensagem enviada com sucesso! Entraremos em contato em breve.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showPage(pageId) {
+            // Remove active class from all pages and buttons
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected page and activate button
+            document.getElementById(pageId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function showProjectDetails(projectName) {
+            const details = {
+                'E-commerce': 'Plataforma completa de vendas online com carrinho, pagamentos e gestão de produtos.',
+                'Dashboard': 'Painel administrativo com gráficos interativos e relatórios em tempo real.',
+                'Blog': 'Sistema de blog responsivo com editor de conteúdo e sistema de comentários.',
+                'Portfolio': 'Site portfolio profissional com galeria de projetos e formulário de contato.',
+                'Landing Page': 'Página de conversão otimizada para campanhas de marketing digital.',
+                'App Mobile': 'Aplicativo móvel nativo com interface moderna e funcionalidades avançadas.'
+            };
+            
+            document.getElementById('project-title').textContent = projectName;
+            document.getElementById('project-description').textContent = details[projectName];
+            document.getElementById('project-details').style.display = 'block';
+        }
+
+        function handleSubmit(event) {
+            event.preventDefault();
+            
+            // Simulate form submission
+            const form = event.target;
+            const formData = new FormData(form);
+            
+            // Show success message
+            document.getElementById('success-message').style.display = 'block';
+            
+            // Reset form
+            form.reset();
+            
+            // Hide success message after 5 seconds
+            setTimeout(() => {
+                document.getElementById('success-message').style.display = 'none';
+            }, 5000);
+        }
+
+        // Add smooth scrolling effect when switching pages
+        document.addEventListener('DOMContentLoaded', function() {
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Add a subtle animation effect
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 150);
+                });
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'982c68878000535f',t:'MTc1ODQ4NzU0OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
